@@ -25,16 +25,16 @@ enum Type {
 /**
  * Base class for all IR nodes.
  */
-abstract class GOTO {
+abstract class IRNode {
     public <T> T accept(Visitor<T> v) {
-        return v.visitGOTO(this);
+        throw new RuntimeException("accept not implemented");
     }
 }
 
 /**
  * Expressions in IR.
  */
-abstract class IRExpr extends GOTO {
+abstract class IRExpr extends IRNode {
     public Type type;
 }
 
@@ -43,7 +43,7 @@ abstract class IRExpr extends GOTO {
  *
  * Anything that performs an action but does not compute a value directly.
  */
-abstract class IRStmt extends GOTO {}
+abstract class IRStmt extends IRNode {}
 
 /**
  * Builtin operations.
@@ -126,7 +126,7 @@ class Program {
  * }
  */
 class Function {
-    public ArrayList<GOTO> instr;
+    public ArrayList<IRStmt> instr;
     public String name;
     public String returntype;
 

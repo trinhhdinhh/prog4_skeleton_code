@@ -22,16 +22,15 @@ public class Emitter {
             sb.append("#include <stdlib.h>\n");
             sb.append("#include <stdio.h>\n");
 
-            // 1. Emit global variable declarations
-                for (Var v : globals) {
-                    sb.append(v.type.toString()).append(" ").append(v.name).append(";\n");
-                }
+            for (Var v : globals) {
+                sb.append(v.type.toString()).append(" ").append(v.name).append(";\n");
+            }
+
             sb.append("\n");
 
-            // 2. Emit functions
             for (Function f : funcs) {
                 sb.append(f.returntype + " ").append(f.name).append("() {\n");
-                for (GOTO instr : f.instr) {
+                for (IRStmt instr : f.instr) {
                     sb.append(instr.accept(instrEmitter)).append("\n");
                 }
                 sb.append("}\n\n");
@@ -42,9 +41,8 @@ public class Emitter {
 
     public static class InstructionEmitter implements Visitor<String> {
 
-        @Override
-        public String visitGOTO(GOTO instr) {
-            throw new RuntimeException("Something bad happened\nEmail: blara4@lsu.edu");
+        public String visit(IRExpr expr) {
+            return expr.accept(this);
         }
 
         @Override
@@ -92,10 +90,10 @@ public class Emitter {
         
         @Override
         public String visitAssign(Assign instr) {
-                    return String.format("%s = %s;",
-                                         visit(instr.target),
-                                         visit(instr.value)
-                                         );
+            return String.format("%s = %s;",
+                                 visit(instr.target),
+                                 visit(instr.value)
+                                 );
         }
 
         @Override
@@ -112,11 +110,12 @@ public class Emitter {
             String arrayName = visit(instr.array);
             String size = visit(instr.size);
             String type = instr.array.type.toString();
-                return String.format("%s = realloc(%s, sizeof(%s) * %s);\n",
-                                     arrayName,
-                                     arrayName,
-                                     type,
-                                     size);
+
+            return String.format("%s = realloc(%s, sizeof(%s) * %s);\n",
+                                 arrayName,
+                                 arrayName,
+                                 type,
+                                 size);
         }
 
         @Override
@@ -145,6 +144,7 @@ public class Emitter {
                                  visit(instr.value));
         }
 
+        @Override
         public String visitPrintf(Printf instr) {
             StringBuilder sb = new StringBuilder();
             sb.append("printf(\"").append(instr.format).append("\"");
@@ -154,8 +154,5 @@ public class Emitter {
             sb.append(");");
             return sb.toString();
         }
-
     }
-
-
 }

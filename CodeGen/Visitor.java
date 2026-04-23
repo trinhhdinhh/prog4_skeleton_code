@@ -15,11 +15,4 @@ public interface Visitor<T> {
     T visitLabel(Label instr);
     T visitReturnStmt(ReturnStmt instr);
     T visitPrintf(Printf instr);
-    T visitGOTO(GOTO instr);
-
-
-	default T visit(GOTO node) {
-		return node.accept(this);
-	}
-
 }
